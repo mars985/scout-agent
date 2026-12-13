@@ -5,3 +5,6 @@
 .venv/
 __pycache__/
 *.pyc
+
+# Generated briefs
+output/
