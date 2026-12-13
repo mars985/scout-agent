@@ -42,6 +42,10 @@ class IntakeResult(BaseModel):
         default_factory=list,
         description="1-3 short questions that would remove the ambiguity. Empty if is_clear is true.",
     )
+    assumptions: list[str] = Field(
+        default_factory=list,
+        description="Anything you assumed instead of asking, e.g. 'Texas means the whole state'.",
+    )
 
     @field_validator("questions")
     @classmethod
