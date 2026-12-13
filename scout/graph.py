@@ -5,14 +5,26 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 
-from scout.models import Clarification, HiringRequest, Posting, SearchPlan
+from scout.models import (
+    Clarification,
+    Count,
+    DemandStats,
+    HiringRequest,
+    MarketAnalysis,
+    PayStats,
+    Posting,
+    SearchPlan,
+    SkillStats,
+)
 from scout.nodes import (
+    analyse,
     broaden,
     clarify,
     fetch,
     intake,
     plan_search,
     review_plan,
+    route_after_analyse,
     route_after_fetch,
     route_after_intake,
     route_after_review,
@@ -20,7 +32,10 @@ from scout.nodes import (
 from scout.state import ScoutState
 
 # Our own classes stored in state. The checkpointer only loads classes it is told to trust.
-STATE_TYPES = [HiringRequest, Clarification, SearchPlan, Posting]
+STATE_TYPES = [
+    HiringRequest, Clarification, SearchPlan, Posting,
+    MarketAnalysis, DemandStats, PayStats, SkillStats, Count,
+]
 
 
 def default_checkpointer() -> MemorySaver:
@@ -37,6 +52,7 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None):
     builder.add_node("review_plan", review_plan)
     builder.add_node("fetch", fetch)
     builder.add_node("broaden", broaden)
+    builder.add_node("analyse", analyse)
 
     builder.add_edge(START, "intake")
     builder.add_conditional_edges(
@@ -56,9 +72,15 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None):
     builder.add_conditional_edges(
         "fetch",
         route_after_fetch,
-        {"analyse": END, "broaden": "broaden"},  # analyse comes in the next step
+        {"analyse": "analyse", "broaden": "broaden"},
     )
     builder.add_edge("broaden", "fetch")
+
+    builder.add_conditional_edges(
+        "analyse",
+        route_after_analyse,
+        {"write_brief": END, "stop": END},  # write_brief comes in the next step
+    )
 
     # The checkpointer saves state after every node
     return builder.compile(checkpointer=checkpointer or default_checkpointer())

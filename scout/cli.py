@@ -47,6 +47,8 @@ def main() -> None:
         print(f"Search: {line}")
     if result.get("fetch_attempts"):
         print(f"Postings after removing duplicates: {len(result['postings'])}")
+    if analysis := result.get("analysis"):
+        print(f"\nAnalysis:\n{analysis.model_dump_json(indent=2)}\n")
     for note in result.get("assumptions", []) + result.get("notes", []):
         print(f"Note: {note}")
 

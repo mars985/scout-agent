@@ -41,3 +41,17 @@ Call search_jobs once for each title variant in the plan, all in one response.
 Use the plan's country, location, distance_km, max_days_old and match_in for every call,
 and the max_results you are given. Do not search for titles that are not in the plan.
 """
+
+READ_POSTINGS = """\
+You read job postings for a hiring market analysis. The postings are numbered [1], [2] and so on.
+
+For every posting, return its number and:
+- relevant: true if it is a job for the requested role or a close variant of it.
+  Different seniority levels or specialisms of the same role are relevant
+  ("Senior Data Analyst" or "Clinical Data Analyst" for "Data Analyst").
+  A different job that only shares a word is not ("Data Entry Operator" for "Data Analyst").
+- skills: the skills the posting asks for: tools, programming languages, methods, domain knowledge
+  and certifications. Use each skill's standard name ("PostgreSQL", not "Postgres"; "Excel", not "MS Excel").
+  Leave out generic traits such as "communication", "teamwork" or "attention to detail".
+  Return only skills the posting mentions. The text may be cut off; do not guess the rest.
+"""

@@ -7,14 +7,26 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import interrupt
 
 from scout import prompts
+from scout.analysis import count_skills, demand_stats, pay_stats
 from scout.llm import get_llm, structured_llm
-from scout.models import Clarification, IntakeResult, Posting, SearchPlan
+from scout.models import (
+    BatchReading,
+    Clarification,
+    IntakeResult,
+    MarketAnalysis,
+    Posting,
+    PostingReading,
+    SearchPlan,
+    SkillStats,
+)
 from scout.state import ScoutState, merge_postings
 from scout.tools import search_jobs
 
 MAX_CLARIFY_ROUNDS = 2
 MIN_POSTINGS = 30  # fewer than this and medians and skill rankings get unreliable
 MAX_BROADEN_RETRIES = 2
+BATCH_SIZE = 50  # postings per LLM call when reading them
+DESCRIPTION_CHARS = 600  # Adzuna snippets are about 500 characters anyway
 
 
 # --- Intake -------------------------------------------------------------------
@@ -225,3 +237,75 @@ def broaden(state: ScoutState) -> dict:
         "plan": new_plan,
         "notes": [f"Only {found} postings found, so the search was broadened: {change}."],
     }
+
+
+# --- Analyse ------------------------------------------------------------------
+
+
+def analyse(state: ScoutState) -> dict:
+    """Have the model read the postings in batches, then compute the statistics in Python."""
+    postings = state.get("postings", [])
+    if not postings:
+        return {"stop_reason": "No job postings were found, even after broadening the search."}
+
+    role = state["request"].role
+    readings: dict[str, PostingReading] = {}
+    unread = 0
+    for start in range(0, len(postings), BATCH_SIZE):
+        batch = postings[start : start + BATCH_SIZE]
+        try:
+            result: BatchReading = structured_llm(BatchReading).invoke(
+                [SystemMessage(prompts.READ_POSTINGS), HumanMessage(_describe_batch(role, batch))]
+            )
+        except Exception:  # keep going: the stats still work without this batch's skills
+            unread += len(batch)
+            continue
+        for reading in result.postings:
+            if 1 <= reading.ref <= len(batch):  # ignore numbers the model made up
+                readings[batch[reading.ref - 1].id] = reading
+
+    # A posting the model could not read is kept: we only drop what it judged irrelevant.
+    relevant = [p for p in postings if p.id not in readings or readings[p.id].relevant]
+    notes = []
+    if dropped := len(postings) - len(relevant):
+        notes.append(f"Left out {dropped} of {len(postings)} postings that were not for this role.")
+    if unread:
+        notes.append(f"Could not read skills from {unread} postings, so skill counts leave them out.")
+    if not relevant:
+        return {"stop_reason": "None of the postings found were for this role.", "notes": notes}
+
+    skills = [readings[p.id].skills for p in relevant if p.id in readings]
+    country = state["plan"].country
+    analysis = MarketAnalysis(
+        demand=demand_stats(relevant),
+        pay=pay_stats(relevant, country),
+        skills=SkillStats(postings_read=len(skills), top_skills=count_skills(skills)),
+    )
+    notes += _pay_notes(analysis, state["request"].currency)
+    return {"analysis": analysis, "notes": notes}
+
+
+def _describe_batch(role: str, batch: list[Posting]) -> str:
+    lines = [f"Requested role: {role}", ""]
+    for i, p in enumerate(batch, start=1):
+        lines.append(f"[{i}] {p.title} | {p.company or 'unknown employer'}\n{p.description[:DESCRIPTION_CHARS]}")
+    return "\n\n".join(lines)
+
+
+def _pay_notes(analysis: MarketAnalysis, wanted_currency: str | None) -> list[str]:
+    pay = analysis.pay
+    notes = []
+    if pay.estimated_by_adzuna:
+        notes.append(f"Left {pay.estimated_by_adzuna} salaries estimated by Adzuna out of the pay figures.")
+    if pay.converted_from_hourly:
+        notes.append(f"Converted {pay.converted_from_hourly} hourly rates to annual pay at 2,080 hours a year.")
+    if pay.dropped_unclear:
+        notes.append(f"Left out {pay.dropped_unclear} pay values that were neither clearly hourly nor annual.")
+    if wanted_currency and wanted_currency.upper() != pay.currency:
+        notes.append(f"Pay is in {pay.currency}, the postings' currency. It was not converted to {wanted_currency}.")
+    return notes
+
+
+def route_after_analyse(state: ScoutState) -> Literal["write_brief", "stop"]:
+    """Conditional edge: nothing usable to write about -> stop."""
+    return "stop" if state.get("stop_reason") else "write_brief"

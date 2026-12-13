@@ -3,7 +3,7 @@
 from operator import add
 from typing import Annotated, TypedDict
 
-from scout.models import Clarification, HiringRequest, Posting, SearchPlan
+from scout.models import Clarification, HiringRequest, MarketAnalysis, Posting, SearchPlan
 
 
 def merge_postings(existing: list[Posting], new: list[Posting]) -> list[Posting]:
@@ -45,6 +45,9 @@ class ScoutState(TypedDict, total=False):
     fetch_attempts: int
     # One line per search call, for the run notes.
     search_log: Annotated[list[str], add]
+
+    # Statistics about the relevant postings, computed by analyse.
+    analysis: MarketAnalysis
 
     # Assumptions and warnings for the brief's run notes. Appended by any node.
     notes: Annotated[list[str], add]
