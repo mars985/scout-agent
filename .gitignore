@@ -9,3 +9,6 @@ __pycache__/
 
 # Generated briefs
 output/
+
+# Streamlit secrets for local runs
+.streamlit/secrets.toml
