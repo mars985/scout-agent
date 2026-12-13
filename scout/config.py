@@ -26,5 +26,5 @@ def load_settings() -> Settings:
     return Settings(
         adzuna_app_id=_require("ADZUNA_APP_ID"),
         adzuna_app_key=_require("ADZUNA_APP_KEY"),
-        llm_model=os.getenv("LLM_MODEL", "google_genai:gemini-3.8-flash"),
+        llm_model=os.getenv("LLM_MODEL", "google_genai:gemini-3.5-flash-lite"),
     )
