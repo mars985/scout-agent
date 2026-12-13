@@ -128,9 +128,12 @@ def count_skills(skills_per_posting: list[list[str]], top: int = 10) -> list[Cou
     spellings: dict[str, Counter[str]] = {}
 
     for skills in skills_per_posting:
-        names = {_canonical(s) for s in skills if s and s.strip()}
-        for name in names:
-            key = name.lower()
+        names: dict[str, str] = {}
+        for skill in skills:
+            if skill and skill.strip():
+                name = _canonical(skill)
+                names.setdefault(name.lower(), name)  # keep the first spelling seen
+        for key, name in names.items():
             counts[key] += 1
             spellings.setdefault(key, Counter())[name] += 1
 
