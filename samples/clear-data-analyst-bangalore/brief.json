@@ -1,0 +1,82 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "summary": "The talent market for Data Analyst roles in Bangalore shows active demand with 51 postings from 45 different employers over the last 30 days. Because pay is rarely disclosed, advertising a clear salary will help your job posting stand out.",
+  "insights": [
+    {
+      "finding": "Only 5 of 51 postings state pay, and the median stated pay is INR 1,450,000 a year, meaning clearly stating compensation will give you an advantage.",
+      "confidence": "Low",
+      "postings": 5,
+      "evidence": [
+        "5 of 51 postings (10%) state pay.",
+        "Median stated pay is INR 1,450,000 a year, middle 50% INR 1,100,000 to INR 1,600,000, from 5 postings."
+      ]
+    },
+    {
+      "finding": "With 18 postings in the last 7 days and 51 in the last 30, demand remains steady and ongoing.",
+      "confidence": "High",
+      "postings": 51,
+      "evidence": [
+        "51 relevant postings: 18 posted in the last 7 days and 51 in the last 30."
+      ]
+    },
+    {
+      "finding": "A total of 45 different employers are hiring, with the top 5 posting 22% of the jobs, showing that competition for talent comes from a wide variety of companies.",
+      "confidence": "High",
+      "postings": 51,
+      "evidence": [
+        "45 different employers are hiring. The top 5 posted 22% of the jobs: Eurofins GSC IT DC (4), Smiths Detection (2), Target (2), Euromonitor (2), Time Hack Consulting (1)."
+      ]
+    },
+    {
+      "finding": "Out of 7 postings that state a contract type, 5 are contract and 2 are permanent, which gives you flexibility in how you structure the position.",
+      "confidence": "Low",
+      "postings": 7,
+      "evidence": [
+        "Of 7 postings that state a contract type, 2 are permanent and 5 are contract."
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": "INR 1,100,000 to INR 1,600,000 a year",
+    "salary_band_basis": "Middle 50% of stated pay in 5 postings.",
+    "top_skills": [
+      "SQL",
+      "Power BI",
+      "Python",
+      "DAX",
+      "Power Query"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "With 45 different employers chasing talent across 51 postings and pay rarely disclosed, competition is active and ad quality matters."
+  },
+  "run_notes": {
+    "questions": [],
+    "search_plan": {
+      "title_variants": [
+        "Data Analyst",
+        "BI Analyst"
+      ],
+      "country": "in",
+      "location": "Bangalore",
+      "distance_km": 25,
+      "max_days_old": 30,
+      "target_postings": 100,
+      "match_in": "title"
+    },
+    "searches": [
+      "Found 50 postings for 'Data Analyst' in Bangalore, IN (63 available on Adzuna, last 30 days).",
+      "Found 4 postings for 'BI Analyst' in Bangalore, IN (4 available on Adzuna, last 30 days)."
+    ],
+    "postings_found": 52,
+    "postings_analysed": 51,
+    "assumptions": [
+      "Left out 1 of 52 postings that were not for this role."
+    ],
+    "model": "google_genai:gemini-3.5-flash-lite",
+    "generated_at": "2026-12-13T09:35:13.673471Z"
+  }
+}

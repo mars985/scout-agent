@@ -1,0 +1,88 @@
+{
+  "role": "Software Engineer",
+  "location": "Texas",
+  "summary": "The talent market for Software Engineer roles in Texas shows steady activity with a mix of permanent and contract opportunities. Pay is rarely included in job postings, so listing a salary will help your offer stand out.",
+  "insights": [
+    {
+      "finding": "Only 23 out of 102 postings state pay, but the median stated pay reaches USD 170,000 a year with the middle 50% ranging from USD 143,750 to USD 170,000, meaning clear salary details will attract more attention.",
+      "confidence": "Medium",
+      "postings": 23,
+      "evidence": [
+        "23 of 102 postings (22%) state pay.",
+        "Median stated pay is USD 170,000 a year, middle 50% USD 143,750 to USD 170,000, from 23 postings."
+      ]
+    },
+    {
+      "finding": "There is consistent hiring demand with 102 postings in the last 30 days, including 61 posted in the last 7 days.",
+      "confidence": "High",
+      "postings": 102,
+      "evidence": [
+        "102 relevant postings: 61 posted in the last 7 days and 102 in the last 30."
+      ]
+    },
+    {
+      "finding": "A total of 46 different employers are hiring, with the top 5 accounting for 34% of the jobs, led by DataAnnotation with 14 postings.",
+      "confidence": "High",
+      "postings": 102,
+      "evidence": [
+        "46 different employers are hiring. The top 5 posted 34% of the jobs: DataAnnotation (14), Housecall Pro (6), Judge Group, Inc. (5), Revature (5), ATTAINX (5)."
+      ]
+    }
+  ],
+  "recommendations": {
+    "job_title": "Software Engineer",
+    "salary_band": "USD 143,750 to USD 170,000 a year",
+    "salary_band_basis": "Middle 50% of stated pay in 23 postings.",
+    "top_skills": [
+      "Java",
+      "C++",
+      "Linux",
+      "C",
+      "Python"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "With 46 different employers competing across 102 postings in the last 30 days and pay disclosed in only 23 postings, you will need competitive compensation and clear details to attract talent."
+  },
+  "run_notes": {
+    "questions": [
+      {
+        "question": "Which kind of engineer: software, civil or mechanical?",
+        "answer": "software"
+      },
+      {
+        "question": "Which city in Texas are you looking to hire in?",
+        "answer": "the whole state"
+      }
+    ],
+    "search_plan": {
+      "title_variants": [
+        "Software Engineer",
+        "Software Developer",
+        "Software Programmer"
+      ],
+      "country": "us",
+      "location": "Texas",
+      "distance_km": 25,
+      "max_days_old": 30,
+      "target_postings": 100,
+      "match_in": "title"
+    },
+    "searches": [
+      "Found 50 postings for 'Software Engineer' in Texas, US (1260 available on Adzuna, last 30 days).",
+      "Found 50 postings for 'Software Developer' in Texas, US (241 available on Adzuna, last 30 days).",
+      "Found 10 postings for 'Software Programmer' in Texas, US (10 available on Adzuna, last 30 days)."
+    ],
+    "postings_found": 106,
+    "postings_analysed": 102,
+    "assumptions": [
+      "Texas means the whole state",
+      "Engineer means software engineer",
+      "Left out 4 of 106 postings that were not for this role.",
+      "Left 79 salaries estimated by Adzuna out of the pay figures."
+    ],
+    "model": "google_genai:gemini-3.5-flash-lite",
+    "generated_at": "2026-12-13T09:38:20.538836Z"
+  }
+}
