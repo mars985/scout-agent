@@ -18,6 +18,7 @@ from scout.models import (
     Clarification,
     IntakeResult,
     MarketAnalysis,
+    PlanResult,
     Posting,
     PostingReading,
     RunNotes,
@@ -112,10 +113,17 @@ def plan_search(state: ScoutState) -> dict:
         parts.append(f"Earlier plan: {state['plan'].model_dump_json()}")
         parts.append(f"User feedback on it: {state['plan_feedback']}")
 
-    plan: SearchPlan = structured_llm(SearchPlan).invoke(
+    result: PlanResult = structured_llm(PlanResult).invoke(
         [SystemMessage(prompts.PLAN), HumanMessage("\n\n".join(parts))]
     )
-    return {"plan": plan, "plan_feedback": None}
+    if not result.covered or result.plan is None:
+        return {"stop_reason": f"Adzuna has no job postings for {result.country}, so there is no data to analyse."}
+    return {"plan": result.plan, "plan_feedback": None}
+
+
+def route_after_plan(state: ScoutState) -> Literal["review_plan", "stop"]:
+    """Conditional edge: show the plan, or stop if the country has no data."""
+    return "stop" if state.get("stop_reason") else "review_plan"
 
 
 APPROVALS = {"", "y", "yes", "ok", "approve", "approved"}

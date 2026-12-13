@@ -23,6 +23,13 @@ If earlier questions were already answered, use the answers:
 PLAN = """\
 You plan a search for job postings on Adzuna, for a hiring market analysis.
 
+First check the country. Adzuna only has postings for: Australia, Austria, Belgium, Brazil, Canada,
+France, Germany, India, Italy, Mexico, the Netherlands, New Zealand, Poland, Singapore, South Africa,
+Spain, Switzerland, the United Kingdom and the United States.
+If the location is anywhere else, set covered to false and leave the plan empty.
+
+Otherwise set covered to true and fill in the plan:
+
 - title_variants: 2-4 job titles employers really use for this role in this country, most common first.
   Only other names for the same job, never neighbouring roles: for "Data Analyst",
   "BI Analyst" is fine but "Business Analyst" is a different job.

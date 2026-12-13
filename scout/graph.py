@@ -32,6 +32,7 @@ from scout.nodes import (
     route_after_analyse,
     route_after_fetch,
     route_after_intake,
+    route_after_plan,
     route_after_review,
     write_brief,
 )
@@ -70,7 +71,11 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None):
     )
     builder.add_edge("clarify", "intake")  # re-check the request with the answers
 
-    builder.add_edge("plan_search", "review_plan")
+    builder.add_conditional_edges(
+        "plan_search",
+        route_after_plan,
+        {"review_plan": "review_plan", "stop": END},
+    )
     builder.add_conditional_edges(
         "review_plan",
         route_after_review,

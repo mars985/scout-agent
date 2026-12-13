@@ -84,6 +84,14 @@ class SearchPlan(BaseModel):
     )
 
 
+class PlanResult(BaseModel):
+    """The planner's answer: a plan, or a reason there can be none."""
+
+    country: str = Field(description="The country the location is in, in English, e.g. 'India'.")
+    covered: bool = Field(description="True if Adzuna has job postings for that country.")
+    plan: SearchPlan | None = Field(default=None, description="The search plan. Leave empty if covered is false.")
+
+
 # --- Postings -------------------------------------------------------------
 
 
