@@ -37,6 +37,7 @@ def demand_stats(postings: list[Posting], now: datetime | None = None) -> Demand
 
     employers = Counter(p.company.strip() for p in postings if p.company and p.company.strip())
     top = employers.most_common(TOP_EMPLOYERS)
+    titles = Counter(" ".join(p.title.split()) for p in postings)
 
     return DemandStats(
         relevant_postings=len(postings),
@@ -47,6 +48,7 @@ def demand_stats(postings: list[Posting], now: datetime | None = None) -> Demand
         distinct_employers=len(employers),
         top_employers=[Count(name=name, postings=n) for name, n in top],
         top_employers_share=_share(sum(n for _, n in top), len(postings)),
+        top_titles=[Count(name=name, postings=n) for name, n in titles.most_common(5)],
         contract_types=dict(Counter(p.contract_type or "unknown" for p in postings)),
         contract_times=dict(Counter(p.contract_time or "unknown" for p in postings)),
     )

@@ -132,6 +132,7 @@ class DemandStats(BaseModel):
     distinct_employers: int
     top_employers: list[Count]
     top_employers_share: float  # share of postings from the top employers, 0-1
+    top_titles: list[Count] = Field(default_factory=list)  # the job titles employers use most
     contract_types: dict[str, int]  # "permanent" / "contract" / "unknown"
     contract_times: dict[str, int]  # "full_time" / "part_time" / "unknown"
 
@@ -174,3 +175,67 @@ class PostingReading(BaseModel):
 
 class BatchReading(BaseModel):
     postings: list[PostingReading]
+
+
+# --- Market brief -----------------------------------------------------------
+
+Confidence = Literal["High", "Medium", "Low"]
+Outlook = Literal["Favourable", "Competitive", "Hard to fill"]
+
+
+class InsightDraft(BaseModel):
+    """One finding, as the LLM writes it."""
+
+    fact_ids: list[str] = Field(min_length=1, description="The ids of the facts this finding is based on.")
+    finding: str = Field(description="One or two sentences. Use only numbers that appear in those facts.")
+
+
+class BriefDraft(BaseModel):
+    """The parts of the brief the LLM writes. Numbers and confidence are added in code."""
+
+    summary: str = Field(description="2-3 sentences on the market for this role and location.")
+    insights: list[InsightDraft] = Field(description="3-6 findings a client would care about, most useful first.")
+    job_title: str = Field(description="The job title to advertise under, taken from the common titles.")
+    top_skills: list[str] = Field(description="Up to 5 skills from the facts to lead the job description with.")
+    outlook: Outlook
+    outlook_reason: str = Field(description="One sentence explaining the outlook, citing the facts.")
+
+
+class Insight(BaseModel):
+    finding: str
+    confidence: Confidence
+    postings: int  # how many postings the finding rests on
+    evidence: list[str]  # the computed facts behind it, word for word
+
+
+class Recommendations(BaseModel):
+    job_title: str
+    salary_band: str | None  # middle 50% of stated pay, or None when too few postings state pay
+    salary_band_basis: str
+    top_skills: list[str]
+
+
+class HiringOutlook(BaseModel):
+    rating: Outlook
+    reason: str
+
+
+class RunNotes(BaseModel):
+    questions: list[Clarification]
+    search_plan: SearchPlan
+    searches: list[str]
+    postings_found: int
+    postings_analysed: int
+    assumptions: list[str]
+    model: str
+    generated_at: datetime
+
+
+class MarketBrief(BaseModel):
+    role: str
+    location: str
+    summary: str
+    insights: list[Insight]
+    recommendations: Recommendations
+    hiring_outlook: HiringOutlook
+    run_notes: RunNotes
