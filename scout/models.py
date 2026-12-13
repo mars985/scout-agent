@@ -111,3 +111,66 @@ class Posting(BaseModel):
             (self.company or "").strip().lower(),
             (self.location or "").strip().lower(),
         )
+
+
+# --- Analysis -------------------------------------------------------------
+
+
+class Count(BaseModel):
+    """A name and how many postings it appears in."""
+
+    name: str
+    postings: int
+
+
+class DemandStats(BaseModel):
+    relevant_postings: int
+    posted_last_7_days: int
+    posted_last_30_days: int
+    newest_days_ago: int | None = None
+    oldest_days_ago: int | None = None
+    distinct_employers: int
+    top_employers: list[Count]
+    top_employers_share: float  # share of postings from the top employers, 0-1
+    contract_types: dict[str, int]  # "permanent" / "contract" / "unknown"
+    contract_times: dict[str, int]  # "full_time" / "part_time" / "unknown"
+
+
+class PayStats(BaseModel):
+    currency: str
+    period: Literal["year"] = "year"
+    postings_with_pay: int  # employer-stated pay only, Adzuna estimates excluded
+    disclosure_rate: float  # postings_with_pay / relevant postings, 0-1
+    estimated_by_adzuna: int  # left out of every figure below
+    converted_from_hourly: int
+    dropped_unclear: int  # values too low to be annual and too high to be hourly
+    median: float | None = None
+    p25: float | None = None
+    p75: float | None = None
+
+
+class SkillStats(BaseModel):
+    postings_read: int  # postings whose skills the model read successfully
+    top_skills: list[Count]
+
+
+class MarketAnalysis(BaseModel):
+    demand: DemandStats
+    pay: PayStats
+    skills: SkillStats
+
+
+# --- LLM output for one batch of postings ------------------------------------
+
+
+class PostingReading(BaseModel):
+    ref: int = Field(description="The posting's number from the list, e.g. 3 for [3].")
+    relevant: bool = Field(description="True if this posting is for the requested role or a close variant of it.")
+    skills: list[str] = Field(
+        default_factory=list,
+        description="Skills the posting asks for: tools, languages, methods, domain knowledge, certifications.",
+    )
+
+
+class BatchReading(BaseModel):
+    postings: list[PostingReading]
