@@ -23,12 +23,17 @@ keeps the postings as an artifact, so the model never reads 100 job ads just to 
 LLM calls retry three times and can fall back to a second model; if `fetch` still gets no tool calls, it builds them
 from the plan and notes it.
 
+The graph has two thin front ends: a CLI and a Streamlit web app, deployed on Streamlit Community Cloud behind an
+access code.
+
 ## Human-in-the-loop
 
 The run pauses in two places. `clarify` asks 1 to 3 questions when `intake` decides the request is too vague, and
 `review_plan` shows the search plan so the user can approve it or ask for changes. Both use `interrupt()`, and a
-`MemorySaver` checkpointer saves the state under the run's `thread_id`. The CLI resumes with `Command(resume=...)`
-on the same thread, and the answer becomes the return value of `interrupt()`.
+`MemorySaver` checkpointer saves the state under the run's `thread_id`. Both front ends resume with
+`Command(resume=...)` on the same thread, and the answer becomes the return value of `interrupt()`. The web app
+gives each browser session its own `thread_id` and creates the graph once per server, so paused runs survive
+between clicks.
 
 LangGraph re-runs a node from its first line on resume, so the pause nodes do nothing before `interrupt()`; the LLM
 call that writes the questions lives in `intake`. Answers go back through `intake`, which may ask once more. After
@@ -48,13 +53,14 @@ two rounds it uses its best guess and lists its assumptions in the brief, so vag
 - Employer names aren't merged ("Oracle" and "Oracle Corporation" count separately), and pay isn't converted between
   currencies.
 - I tested on Gemini Flash-Lite for the free tier. Its wording is generic; a stronger model would likely give better
-  recommendations. Paused runs also live in memory, so closing the program loses them.
+  recommendations. Paused runs also live in memory, so closing the CLI or restarting the deployed app loses them.
+- Everyone using the deployed app shares one access code and one free quota, so a few runs can use up the day.
 
 ## What's next
 
-- A small web UI that handles both pauses, deployed so it can be opened from a link.
 - Parallel batch analysis with LangGraph's `Send` API. Batches currently run one after another.
-- A `Store` that remembers preferences like currency across runs, and a SQLite checkpointer so paused runs survive
-  a restart.
+- A `Store` that remembers preferences like currency across runs, and a database checkpointer (SQLite or Postgres)
+  so paused runs survive a restart of the deployed app.
+- Per-user sign-in and rate limits on the web app instead of one shared access code.
 - Full descriptions for a sample of postings to improve skills, and merged employer names.
 - Fact-checking for the summary, and a small eval set of requests to compare models and prompts.

@@ -5,9 +5,10 @@ short market brief: how many jobs are open, what they pay, which skills come up 
 hard it's likely to be to hire for.
 
 It's built with LangGraph and LangChain. If the request is vague, it stops and asks before searching, and it shows
-you the search plan before running it.
+you the search plan before running it. You can use it from the command line or from a small Streamlit web app,
+which is also deployed on Streamlit Community Cloud (the link and access code are in my submission).
 
-There are two example runs in [samples/](samples/).
+There are two example runs in [samples/](samples/) and a one-page write-up in [WRITEUP.md](WRITEUP.md).
 
 ## How it works
 
@@ -83,6 +84,8 @@ Then fill in `.env`. `LLM_MODEL` takes a `provider:model` string, for example
 Free quotas are per model, so pointing it at a second Gemini model (I use `google_genai:gemini-3.8-flash`) gives you
 a second daily quota to fall back on.
 
+`APP_ACCESS_CODE` is only needed for the web app. Pick any code; the app asks for it before doing anything.
+
 ## Running it
 
 ```powershell
@@ -147,4 +150,6 @@ python -m pytest
 - Employer names aren't merged, so "Oracle" and "Oracle Corporation" count separately.
 - Pay stays in the local currency. If you ask for USD in India you get INR and a note.
 - Adzuna covers 19 countries. Anywhere else, the run stops and says why.
-- Paused runs live in memory, so they're lost if the program exits.
+- Paused runs live in memory, so they're lost if the CLI exits or the deployed app restarts.
+- Everyone using the deployed app shares one access code and one LLM quota, so it only handles a few runs a day.
+- Batches of postings are analysed one after another, not in parallel.
