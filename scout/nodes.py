@@ -11,7 +11,7 @@ from scout import prompts
 from scout.brief import assemble, build_facts, describe_facts
 from scout.analysis import count_skills, demand_stats, pay_stats
 from scout.config import load_settings
-from scout.llm import get_llm, structured_llm
+from scout.llm import structured_llm, tool_llm
 from scout.models import (
     BatchReading,
     BriefDraft,
@@ -159,7 +159,7 @@ def fetch(state: ScoutState) -> dict:
 
     notes: list[str] = []
     try:
-        model = get_llm().bind_tools([search_jobs]).with_retry(stop_after_attempt=3)
+        model = tool_llm([search_jobs])
         reply = model.invoke(
             [
                 SystemMessage(prompts.FETCH),
@@ -346,8 +346,15 @@ def write_brief(state: ScoutState) -> dict:
         postings_found=len(state.get("postings", [])),
         postings_analysed=analysis.demand.relevant_postings,
         assumptions=state.get("assumptions", []) + state.get("notes", []),
-        model=load_settings().llm_model,
+        model=_model_names(),
         generated_at=datetime.now(timezone.utc),
     )
     brief = assemble(draft, facts, analysis, request.role, request.location, run_notes)
     return {"brief": brief}
+
+
+def _model_names() -> str:
+    settings = load_settings()
+    if settings.llm_fallback_model:
+        return f"{settings.llm_model} (fallback: {settings.llm_fallback_model})"
+    return settings.llm_model

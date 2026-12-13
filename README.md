@@ -79,6 +79,10 @@ Then fill in `.env`. `LLM_MODEL` takes a `provider:model` string, for example
 `google_genai:gemini-3.5-flash-lite` or `anthropic:claude-haiku-5-5`. Set the matching `GOOGLE_API_KEY` or
 `ANTHROPIC_API_KEY`.
 
+`LLM_FALLBACK_MODEL` is optional. If the main model keeps failing, every LLM call is retried on this one instead.
+Free quotas are per model, so pointing it at a second Gemini model (I use `google_genai:gemini-3.8-flash`) gives you
+a second daily quota to fall back on.
+
 ## Running it
 
 ```powershell
@@ -90,6 +94,7 @@ Answer any questions it asks, then press Enter to approve the search plan or typ
 Pass `--out some-folder` to save it somewhere else.
 
 A run takes about a minute and uses 6 to 10 LLM calls, so Gemini's free tier only covers a few runs a day.
+The run notes at the end of the brief say which models were configured.
 
 ## Tests
 

@@ -92,11 +92,11 @@ class FakeSearchTool:
 
 
 def test_fetch_searches_without_the_model_when_the_model_fails(monkeypatch):
-    def broken_llm():
+    def broken_llm(tools):
         raise RuntimeError("quota exceeded")
 
     tool = FakeSearchTool()
-    monkeypatch.setattr(nodes, "get_llm", broken_llm)
+    monkeypatch.setattr(nodes, "tool_llm", broken_llm)
     monkeypatch.setattr(nodes, "search_jobs", tool)
 
     update = nodes.fetch({"plan": PLAN})
