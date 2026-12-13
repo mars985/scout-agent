@@ -78,6 +78,10 @@ class SearchPlan(BaseModel):
     distance_km: int = Field(default=25, ge=0, le=200, description="Search radius around the location.")
     max_days_old: int = Field(default=30, ge=1, le=180, description="Only postings newer than this many days.")
     target_postings: int = Field(default=100, ge=10, le=500, description="How many postings to aim for.")
+    match_in: Literal["title", "anywhere"] = Field(
+        default="title",
+        description="'title' matches job titles only. 'anywhere' also matches descriptions. Use 'title'.",
+    )
 
 
 # --- Postings -------------------------------------------------------------

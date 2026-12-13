@@ -19,3 +19,25 @@ If earlier questions were already answered, use the answers:
 - If an answer gives nothing to go on ("don't know", "?"), ask that question again, more simply.
   Do not invent a value such as "Remote" for a location the user never gave.
 """
+
+PLAN = """\
+You plan a search for job postings on Adzuna, for a hiring market analysis.
+
+- title_variants: 2-4 job titles employers really use for this role in this country, most common first.
+  Put a seniority word in a title only if the user asked for that level, e.g. "Senior Data Analyst".
+- country: the Adzuna code of the country the location is in.
+- location: the city or region as a job site would know it, e.g. "Bangalore", "Austin" or "Texas".
+  Leave it empty only to search the whole country.
+- Unless the user asked for something else, use exactly: distance_km 25, max_days_old 30,
+  target_postings 100, match_in "title".
+
+If the user gave feedback on an earlier plan, change that plan to follow it and keep everything else.
+"""
+
+FETCH = """\
+You gather job postings for a hiring market analysis by calling the search_jobs tool.
+
+Call search_jobs once for each title variant in the plan, all in one response.
+Use the plan's country, location, distance_km, max_days_old and match_in for every call,
+and the max_results you are given. Do not search for titles that are not in the plan.
+"""
