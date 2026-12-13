@@ -1,0 +1,105 @@
+"""Data models shared by the graph, the jobs tool and the LLM."""
+
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+# Countries the Adzuna API supports, by the code it uses in its URLs.
+AdzunaCountry = Literal[
+    "at", "au", "be", "br", "ca", "ch", "de", "es", "fr", "gb",
+    "in", "it", "mx", "nl", "nz", "pl", "sg", "us", "za",
+]
+
+
+# --- Intake and clarification ---------------------------------------------
+
+
+class HiringRequest(BaseModel):
+    """What the user wants to hire for, as understood so far."""
+
+    role: str = Field(description="The job role, e.g. 'Data Analyst' or 'Civil Engineer'.")
+    location: str = Field(description="The city, region or country, as specific as the user made it.")
+    seniority: Literal["intern", "junior", "mid", "senior", "lead"] | None = Field(
+        default=None, description="Seniority level, only if the user stated it."
+    )
+    work_mode: Literal["remote", "hybrid", "onsite"] | None = Field(
+        default=None, description="Remote, hybrid or on-site, only if the user stated it."
+    )
+    currency: str | None = Field(
+        default=None, description="ISO 4217 currency code for pay, e.g. 'INR', only if the user stated it."
+    )
+
+
+class IntakeResult(BaseModel):
+    """The LLM's reading of a hiring request: the parsed fields, and whether to ask the user anything."""
+
+    request: HiringRequest
+    is_clear: bool = Field(
+        description="True if the role and location are specific enough to search job postings for."
+    )
+    questions: list[str] = Field(
+        default_factory=list,
+        description="1-3 short questions that would remove the ambiguity. Empty if is_clear is true.",
+    )
+
+    @field_validator("questions")
+    @classmethod
+    def keep_at_most_three(cls, questions: list[str]) -> list[str]:
+        cleaned = [q.strip() for q in questions if q.strip()]
+        return cleaned[:3]
+
+
+class Clarification(BaseModel):
+    """One question the agent asked and the user's answer, kept for the run notes."""
+
+    question: str
+    answer: str
+
+
+# --- Search plan ------------------------------------------------------------
+
+
+class SearchPlan(BaseModel):
+    """How the agent will search for postings. The user can approve or edit it."""
+
+    title_variants: list[str] = Field(
+        min_length=1,
+        description="1-5 job titles employers use for this role, e.g. ['Data Analyst', 'BI Analyst'].",
+    )
+    country: AdzunaCountry = Field(description="Adzuna country code for the location, e.g. 'in' for India.")
+    location: str | None = Field(
+        default=None, description="City or region inside the country. None searches the whole country."
+    )
+    distance_km: int = Field(default=25, ge=0, le=200, description="Search radius around the location.")
+    max_days_old: int = Field(default=30, ge=1, le=180, description="Only postings newer than this many days.")
+    target_postings: int = Field(default=100, ge=10, le=500, description="How many postings to aim for.")
+
+
+# --- Postings -------------------------------------------------------------
+
+
+class Posting(BaseModel):
+    """One job posting from the Adzuna response."""
+
+    id: str
+    title: str
+    company: str | None = None
+    location: str | None = None
+    description: str = ""
+    created: datetime
+    salary_min: float | None = None
+    salary_max: float | None = None
+    salary_is_predicted: bool = False  # True when Adzuna estimated the pay instead of the employer stating it
+    contract_type: str | None = None  # "permanent" or "contract"
+    contract_time: str | None = None  # "full_time" or "part_time"
+    url: str
+
+    @property
+    def dedupe_key(self) -> tuple[str, str, str]:
+        """The same job is often reposted under a new id, so compare what it is, not its id."""
+        return (
+            self.title.strip().lower(),
+            (self.company or "").strip().lower(),
+            (self.location or "").strip().lower(),
+        )
