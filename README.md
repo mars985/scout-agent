@@ -96,6 +96,20 @@ Pass `--out some-folder` to save it somewhere else.
 A run takes about a minute and uses 6 to 10 LLM calls, so Gemini's free tier only covers a few runs a day.
 The run notes at the end of the brief say which models were configured.
 
+### Web app
+
+```powershell
+streamlit run app.py
+```
+
+This runs the same graph in the browser: the questions and the plan show up as forms, and the brief has download
+buttons for the JSON and Markdown. It asks for the access code in `APP_ACCESS_CODE` first and stays locked if
+that isn't set, so a public link can't be used to spend your API quota.
+
+To deploy it on Streamlit Community Cloud, point a new app at this repo with `app.py` as the entry file, and paste
+your `.env` values into the app's Secrets in TOML form (`ADZUNA_APP_ID = "..."` and so on). Each browser tab
+gets its own thread, but runs are kept in memory, so a paused run is lost if the app restarts.
+
 ## Tests
 
 The tests swap in a fake LLM and a fake search tool, so they don't need API keys.
@@ -119,6 +133,7 @@ python -m pytest
 | `scout/analysis.py` | Pay, demand and skill stats |
 | `scout/brief.py` | Facts, confidence rules, Markdown output |
 | `scout/cli.py` | Command-line runner |
+| `app.py` | Streamlit web app |
 
 ## Limitations
 
