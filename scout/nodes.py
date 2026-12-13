@@ -1,21 +1,26 @@
 """Graph nodes. Each takes the state and returns only the fields it changes."""
 
 import math
+from datetime import datetime, timezone
 from typing import Literal
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import interrupt
 
 from scout import prompts
+from scout.brief import assemble, build_facts, describe_facts
 from scout.analysis import count_skills, demand_stats, pay_stats
+from scout.config import load_settings
 from scout.llm import get_llm, structured_llm
 from scout.models import (
     BatchReading,
+    BriefDraft,
     Clarification,
     IntakeResult,
     MarketAnalysis,
     Posting,
     PostingReading,
+    RunNotes,
     SearchPlan,
     SkillStats,
 )
@@ -309,3 +314,32 @@ def _pay_notes(analysis: MarketAnalysis, wanted_currency: str | None) -> list[st
 def route_after_analyse(state: ScoutState) -> Literal["write_brief", "stop"]:
     """Conditional edge: nothing usable to write about -> stop."""
     return "stop" if state.get("stop_reason") else "write_brief"
+
+
+# --- Write the brief ----------------------------------------------------------
+
+
+def write_brief(state: ScoutState) -> dict:
+    """The LLM words the brief around facts computed in Python; code adds numbers and confidence."""
+    request, analysis = state["request"], state["analysis"]
+    facts = build_facts(analysis)
+
+    draft: BriefDraft = structured_llm(BriefDraft).invoke(
+        [
+            SystemMessage(prompts.WRITE_BRIEF),
+            HumanMessage(f"Role: {request.role}\nLocation: {request.location}\n\nFacts:\n{describe_facts(facts)}"),
+        ]
+    )
+
+    run_notes = RunNotes(
+        questions=state.get("clarifications", []),
+        search_plan=state["plan"],
+        searches=state.get("search_log", []),
+        postings_found=len(state.get("postings", [])),
+        postings_analysed=analysis.demand.relevant_postings,
+        assumptions=state.get("assumptions", []) + state.get("notes", []),
+        model=load_settings().llm_model,
+        generated_at=datetime.now(timezone.utc),
+    )
+    brief = assemble(draft, facts, analysis, request.role, request.location, run_notes)
+    return {"brief": brief}

@@ -24,6 +24,8 @@ PLAN = """\
 You plan a search for job postings on Adzuna, for a hiring market analysis.
 
 - title_variants: 2-4 job titles employers really use for this role in this country, most common first.
+  Only other names for the same job, never neighbouring roles: for "Data Analyst",
+  "BI Analyst" is fine but "Business Analyst" is a different job.
   Put a seniority word in a title only if the user asked for that level, e.g. "Senior Data Analyst".
 - country: the Adzuna code of the country the location is in.
 - location: the city or region as a job site would know it, e.g. "Bangalore", "Austin" or "Texas".
@@ -54,4 +56,24 @@ For every posting, return its number and:
   and certifications. Use each skill's standard name ("PostgreSQL", not "Postgres"; "Excel", not "MS Excel").
   Leave out generic traits such as "communication", "teamwork" or "attention to detail".
   Return only skills the posting mentions. The text may be cut off; do not guess the rest.
+"""
+
+WRITE_BRIEF = """\
+You write a short talent market brief that a customer success manager will hand to a hiring client.
+
+You get facts computed from real job postings, each with an id like [volume]. Rules:
+- Every number you write must appear in the facts. Never estimate, round differently or add numbers.
+- Each insight lists the ids of the facts it is based on.
+- Say what a fact means for the client, not just what it is.
+  "Pay is rarely advertised, so a stated salary will stand out" is better than repeating the percentage.
+- Job postings show demand only. They do not show how many candidates exist, so do not claim they do.
+
+Hiring outlook, exactly one:
+- Favourable: plenty of talent relative to demand; standard pay is competitive.
+- Competitive: many employers chasing the same profile; pay and ad quality matter.
+- Hard to fill: scarce talent or high demand; expect a long time-to-hire or premium pay.
+Base it on the facts: how many postings and employers there are, how recent they are, and pay.
+
+Choose the job title from the most common titles. Choose skills only from the skill facts.
+Write plainly, for a client who is not technical.
 """

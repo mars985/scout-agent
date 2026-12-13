@@ -9,10 +9,15 @@ from scout.models import (
     Clarification,
     Count,
     DemandStats,
+    HiringOutlook,
     HiringRequest,
+    Insight,
     MarketAnalysis,
+    MarketBrief,
     PayStats,
     Posting,
+    Recommendations,
+    RunNotes,
     SearchPlan,
     SkillStats,
 )
@@ -28,6 +33,7 @@ from scout.nodes import (
     route_after_fetch,
     route_after_intake,
     route_after_review,
+    write_brief,
 )
 from scout.state import ScoutState
 
@@ -35,6 +41,7 @@ from scout.state import ScoutState
 STATE_TYPES = [
     HiringRequest, Clarification, SearchPlan, Posting,
     MarketAnalysis, DemandStats, PayStats, SkillStats, Count,
+    MarketBrief, Insight, Recommendations, HiringOutlook, RunNotes,
 ]
 
 
@@ -53,6 +60,7 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None):
     builder.add_node("fetch", fetch)
     builder.add_node("broaden", broaden)
     builder.add_node("analyse", analyse)
+    builder.add_node("write_brief", write_brief)
 
     builder.add_edge(START, "intake")
     builder.add_conditional_edges(
@@ -79,8 +87,9 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None):
     builder.add_conditional_edges(
         "analyse",
         route_after_analyse,
-        {"write_brief": END, "stop": END},  # write_brief comes in the next step
+        {"write_brief": "write_brief", "stop": END},
     )
+    builder.add_edge("write_brief", END)
 
     # The checkpointer saves state after every node
     return builder.compile(checkpointer=checkpointer or default_checkpointer())
